@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <style>
+    *{
+      font-family: sans-serif;
+      font-size: 22px;
+    }
+    body{
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+    }
+    .container{
+      display: flex;
+      flex-direction: column;
+      row-gap: 2rem;
+      padding: 10px;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .questionContainer{
+      padding: 10px 20px;
+      color: darkblue;
+    }
+    .queryContainer{
+      padding: 10px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0px 0px 1px grey;
+    }
+    .btnsContainer{
+      padding: 10px 20px;
+    }
+    .query{
+      border: none;
+      outline: none;
+      border-radius: 0.15rem;
+      width: 5rem;
+      text-align: center;
+      padding-left:0.2rem ;
+      padding-right:0.2rem ;
+      resize: none;
+      margin-left: 0.2rem;
+      margin-right: 0.2rem;
+      background: rgb(220,240,220,0.7);
+      box-shadow: 0px 0px 1px grey;
+      backdrop-filter: blur(10px);
+    }
+    .resultContainer{
+      font-size: 1.3rem;
+      padding: 10px 20px;
+      color: lightblue;
+      box-shadow: 0px 0px 1px grey;
+    }
+    .resultContainer>b{ font-size: 1.3rem; color:darkblue; }
+    .btn-s{ 
+      border: none;
+      outline: none;
+      border-radius: 0.15rem;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      box-shadow: 0px 0px 0.5px grey;
+      transition:background 0.6s,box-shadow 0.6s;
+      background: rgb(160,220,160);
+    }
+
+    button[disabled]{
+      color:rgb(220, 220, 220, 0.4);
+      background: rgb(100,100,100,0.1);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="questionContainer"></div>
+  <div class="queryContainer"></div>
+  <div class="btnsContainer">
+    <button onclick="foo()" class="btn-s" >submit</button>
+    <button onclick="nextQ()" class="btn-s" disabled>next</button>
+  </div>
+</div>
+
+<script>
+const arrQ = [
+  {
+    "question": "Retrieve all records from a table named employees.",
+    "query": "SELECT ________ FROM employees;",
+    "answer": "*"
+  },
+  {
+    "question": "Retrieve only the name column from employees.",
+    "query": "SELECT ________ FROM employees;",
+    "answer": "name"
+  },
+  {
+    "question": "Retrieve employees whose salary is greater than 50000.",
+    "query": "SELECT * FROM employees WHERE salary ________ 50000;",
+    "answer": ">"
+  },
+  {
+    "question": "Retrieve employees whose salary is less than 30000.",
+    "query": "SELECT * FROM employees WHERE salary ________ 30000;",
+    "answer": "<"
+  },
+  {
+    "question": "Retrieve employees whose department is 'IT'.",
+    "query": "SELECT * FROM employees WHERE department ________ 'IT';",
+    "answer": "="
+  },
+  {
+    "question": "Sort employees by salary in ascending order.",
+    "query": "SELECT * FROM employees ORDER BY salary ________;",
+    "answer": "ASC"
+  },
+  {
+    "question": "Sort employees by salary in descending order.",
+    "query": "SELECT * FROM employees ORDER BY salary ________;",
+    "answer": "DESC"
+  },
+  {
+    "question": "Retrieve unique department names from employees.",
+    "query": "SELECT ________ department FROM employees;",
+    "answer": "DISTINCT"
+  },
+  {
+    "question": "Count the total number of employees.",
+    "query": "SELECT ________(*) FROM employees;",
+    "answer": "COUNT"
+  },
+  {
+    "question": "Find the highest salary in employees.",
+    "query": "SELECT ________(salary) FROM employees;",
+    "answer": "MAX"
+  },
+  {
+    "question": "Find the lowest salary in employees.",
+    "query": "SELECT ________(salary) FROM employees;",
+    "answer": "MIN"
+  },
+  {
+    "question": "Find the average salary of employees.",
+    "query": "SELECT ________(salary) FROM employees;",
+    "answer": "AVG"
+  },
+  {
+    "question": "Find the total salary paid to all employees.",
+    "query": "SELECT ________(salary) FROM employees;",
+    "answer": "SUM"
+  },
+  {
+    "question": "Retrieve employees whose salary is between 30000 and 60000.",
+    "query": "SELECT * FROM employees WHERE salary ________ 30000 AND 60000;",
+    "answer": "BETWEEN"
+  },
+  {
+    "question": "Retrieve employees working in either IT or HR.",
+    "query": "SELECT * FROM employees WHERE department ________ ('IT', 'HR');",
+    "answer": "IN"
+  },
+  {
+    "question": "Retrieve employees whose name starts with 'A'.",
+    "query": "SELECT * FROM employees WHERE name ________ 'A%';",
+    "answer": "LIKE"
+  },
+  {
+    "question": "Retrieve employees whose name ends with 'n'.",
+    "query": "SELECT * FROM employees WHERE name LIKE '________';",
+    "answer": "%n"
+  },
+  {
+    "question": "Retrieve employees whose name contains 'an'.",
+    "query": "SELECT * FROM employees WHERE name LIKE '________';",
+    "answer": "%an%"
+  },
+  {
+    "question": "Retrieve employees whose department is not IT.",
+    "query": "SELECT * FROM employees WHERE department ________ 'IT';",
+    "answer": ["!=","<>"]
+  },
+  {
+    "question": "Retrieve employees with a NULL manager_id.",
+    "query": "SELECT * FROM employees WHERE manager_id IS ________;",
+    "answer": "NULL"
+  },
+  {
+    "question": "Retrieve employees with a non-NULL manager_id.",
+    "query": "SELECT * FROM employees WHERE manager_id IS ________ NULL;",
+    "answer": "NOT"
+  },
+  {
+    "question": "Group employees by department.",
+    "query": "SELECT department, COUNT(*) FROM employees ________ BY department;",
+    "answer": "GROUP"
+  },
+  {
+    "question": "Filter grouped departments having more than 5 employees.",
+    "query": "SELECT department, COUNT(*) FROM employees GROUP BY department ________ COUNT(*) > 5;",
+    "answer": "HAVING"
+  },
+  {
+    "question": "Create a new database named company.",
+    "query": "CREATE ________ company;",
+    "answer": "DATABASE"
+  },
+  {
+    "question": "Select the company database for use.",
+    "query": "________ company;",
+    "answer": "USE"
+  },
+  {
+    "question": "Create a table named students.",
+    "query": "CREATE ________ students (id INT, name VARCHAR(100));",
+    "answer": "TABLE"
+  },
+  {
+    "question": "Add a new column email to students.",
+    "query": "ALTER TABLE students ________ email VARCHAR(150);",
+    "answer": "ADD"
+  },
+  {
+    "question": "Remove the email column from students.",
+    "query": "ALTER TABLE students ________ COLUMN email;",
+    "answer": "DROP"
+  },
+  {
+    "question": "Rename the students table to learners.",
+    "query": "ALTER TABLE students ________ TO learners;",
+    "answer": "RENAME"
+  },
+  {
+    "question": "Delete all records from students while keeping the table.",
+    "query": "________ FROM students;",
+    "answer": "TRUNCATE TABLE"
+  },
+  {
+    "question": "Delete students whose id is 10.",
+    "query": "________ FROM students WHERE id = 10;",
+    "answer": "DELETE"
+  },
+  {
+    "question": "Insert a new student into the students table.",
+    "query": "________ INTO students (id, name) VALUES (1, 'John');",
+    "answer": "INSERT"
+  },
+  {
+    "question": "Update the salary of employee 101.",
+    "query": "________ employees SET salary = 60000 WHERE id = 101;",
+    "answer": "UPDATE"
+  },
+  {
+    "question": "Create a primary key on the id column.",
+    "query": "CREATE TABLE users (id INT ________ KEY, name VARCHAR(100));",
+    "answer": "PRIMARY"
+  },
+  {
+    "question": "Define a column that cannot contain NULL values.",
+    "query": "CREATE TABLE users (name VARCHAR(100) ________ NULL);",
+    "answer": "NOT"
+  },
+  {
+    "question": "Define a column with a default value of 'Active'.",
+    "query": "status VARCHAR(20) ________ 'Active';",
+    "answer": "DEFAULT"
+  },
+  {
+    "question": "Define a unique constraint for an email column.",
+    "query": "email VARCHAR(150) ________;",
+    "answer": "UNIQUE"
+  },
+  {
+    "question": "Join employees with departments using department_id.",
+    "query": "SELECT * FROM employees e ________ departments d ON e.department_id = d.id;",
+    "answer": ["INNER JOIN","JOIN"]
+  },
+  {
+    "question": "Return all employees even if they have no matching department.",
+    "query": "SELECT * FROM employees e ________ departments d ON e.department_id = d.id;",
+    "answer": "LEFT JOIN"
+  },
+  {
+    "question": "Return all departments even if they have no employees.",
+    "query": "SELECT * FROM employees e ________ departments d ON e.department_id = d.id;",
+    "answer": "RIGHT JOIN"
+  },
+  {
+    "question": "Combine the results of two SELECT queries and remove duplicates.",
+    "query": "SELECT name FROM employees ________ SELECT name FROM managers;",
+    "answer": "UNION"
+  },
+  {
+    "question": "Combine the results of two SELECT queries while keeping duplicates.",
+    "query": "SELECT name FROM employees UNION ________ SELECT name FROM managers;",
+    "answer": "ALL"
+  },
+  {
+    "question": "Create an alias named emp_name for the name column.",
+    "query": "SELECT name ________ emp_name FROM employees;",
+    "answer": "AS"
+  },
+  {
+    "question": "Return only the first 10 employees.",
+    "query": "SELECT * FROM employees ________ 10;",
+    "answer": "LIMIT"
+  },
+  {
+    "question": "Skip the first 5 rows and return the next 10 rows.",
+    "query": "SELECT * FROM employees LIMIT 10 ________ 5;",
+    "answer": "OFFSET"
+  },
+  {
+    "question": "Return employees whose salary is greater than 50000 AND who work in IT.",
+    "query": "SELECT * FROM employees WHERE salary > 50000 ________ department = 'IT';",
+    "answer": "AND"
+  },
+  {
+    "question": "Return employees who work in IT OR HR.",
+    "query": "SELECT * FROM employees WHERE department = 'IT' ________ department = 'HR';",
+    "answer": "OR"
+  },
+  {
+    "question": "Reverse a condition in SQL.",
+    "query": "SELECT * FROM employees WHERE ________ department = 'IT';",
+    "answer": "NOT"
+  },
+  {
+    "question": "Create an index named idx_email on the email column.",
+    "query": "CREATE ________ idx_email ON users(email);",
+    "answer": "INDEX"
+  },
+  {
+    "question": "Remove an index named idx_email.",
+    "query": "DROP ________ idx_email ON users;",
+    "answer": "INDEX"
+  },
+  {
+    "question": "Create a view named active_employees.",
+    "query": "CREATE ________ active_employees AS SELECT * FROM employees WHERE status = 'Active';",
+    "answer": "VIEW"
+  },
+  {
+    "question": "Remove the active_employees view.",
+    "query": "DROP ________ active_employees;",
+    "answer": "VIEW"
+  },
+  {
+    "question": "Start a database transaction.",
+    "query": "________ TRANSACTION;",
+    "answer": "START"
+  },
+  {
+    "question": "Save the changes made in a transaction.",
+    "query": "________;",
+    "answer": "COMMIT"
+  },
+  {
+    "question": "Undo the changes made in a transaction.",
+    "query": "________;",
+    "answer": "ROLLBACK"
+  },
+  {
+    "question": "Create a savepoint named sp1.",
+    "query": "________ SAVEPOINT sp1;",
+    "answer": "SAVEPOINT"
+  },
+  {
+    "question": "Return to the savepoint named sp1.",
+    "query": "ROLLBACK TO ________ sp1;",
+    "answer": "SAVEPOINT"
+  },
+  {
+    "question": "Find the number of employees in each department.",
+    "query": "SELECT department, ________(*) FROM employees GROUP BY department;",
+    "answer": "COUNT"
+  },
+  {
+    "question": "Find the average salary for each department.",
+    "query": "SELECT department, ________(salary) FROM employees GROUP BY department;",
+    "answer": "AVG"
+  },
+  {
+    "question": "Find departments where the average salary is greater than 50000.",
+    "query": "SELECT department, AVG(salary) FROM employees GROUP BY department HAVING AVG(salary) ________ 50000;",
+    "answer": ">"
+  },
+  {
+    "question": "Select employees hired after January 1, 2025.",
+    "query": "SELECT * FROM employees WHERE hire_date ________ '2025-01-01';",
+    "answer": ">"
+  },
+  {
+    "question": "Select employees hired before January 1, 2025.",
+    "query": "SELECT * FROM employees WHERE hire_date ________ '2025-01-01';",
+    "answer": "<"
+  },
+  {
+    "question": "Retrieve employees whose salary is either 40000 or 60000.",
+    "query": "SELECT * FROM employees WHERE salary ________ (40000, 60000);",
+    "answer": "IN"
+  },
+  {
+    "question": "Use a subquery to find employees earning more than the average salary.",
+    "query": "SELECT * FROM employees WHERE salary > (SELECT ________(salary) FROM employees);",
+    "answer": "AVG"
+  },
+  {
+    "question": "Find the maximum salary for each department.",
+    "query": "SELECT department, ________(salary) FROM employees GROUP BY department;",
+    "answer": "MAX"
+  },
+  {
+    "question": "Find the minimum salary for each department.",
+    "query": "SELECT department, ________(salary) FROM employees GROUP BY department;",
+    "answer": "MIN"
+  },
+  {
+    "question": "Delete a database named company.",
+    "query": "DROP ________ company;",
+    "answer": "DATABASE"
+  },
+  {
+    "question": "Delete a table named employees.",
+    "query": "DROP ________ employees;",
+    "answer": "TABLE"
+  },
+  {
+    "question": "Add a foreign key constraint referencing departments(id).",
+    "query": "FOREIGN KEY (department_id) ________ departments(id);",
+    "answer": "REFERENCES"
+  },
+  {
+    "question": "Use a CASE expression to return 'High' when salary is above 50000.",
+    "query": "SELECT CASE WHEN salary > 50000 THEN ________ 'High' END FROM employees;",
+    "answer": "ELSE"
+  }
+]
+
+  let qNum = 0
+  let totalQCount = arrQ.length
+  let result = 0
+
+  function init(){
+    let questionCont = document.querySelector('.questionContainer')
+    questionCont.innerHTML = `${qNum+1}. ${ arrQ[ qNum ][ 'question' ] }`
+    let queryCont = document.querySelector('.queryContainer')
+    queryCont.innerHTML = `${ arrQ[ qNum ][ 'query' ] }`.replaceAll( `________`, `<textarea spellcheck="false" class='query' rows='1' ></textarea>` )
+
+  }
+
+  init()
+
+  function foo(){
+    let query = document.querySelector('.query')
+    let givenAns = query.value.trim().toLowerCase()
+    let curQueAns = arrQ[ qNum ][ "answer" ]
+    curQueAns = typeof(curQueAns)=='string' ? curQueAns.toLowerCase() : curQueAns.map( cqa => cqa.toLowerCase() )
+    
+    if(  
+          ( ( givenAns == curQueAns && typeof(curQueAns)=='string' )  ||   ( curQueAns.includes(givenAns) && typeof(curQueAns)!='string' ) )  &&  givenAns!=''
+      ){
+      result++
+      document.querySelector('.container').style.backgroundColor='rgb(200,230,200)';
+    }
+    else{
+      document.querySelector('.container').style.backgroundColor='rgb(225,170,170)';
+    }
+    document.querySelectorAll('button')[0].disabled=true
+    document.querySelectorAll('button')[1].disabled=false
+
+    document.querySelector('.queryContainer textarea').readOnly=true
+
+  }
+
+  function displayResult(){
+    document.querySelector('.container')?.style.removeProperty('background-color')
+    document.querySelector('.container').innerHTML = `
+                <div class="resultContainer">
+                    Result is <b>${result}</b> / ${totalQCount}
+                </div>
+              `
+  }
+
+  function nextQ(){
+    if( qNum == totalQCount-1 ){
+      displayResult()
+      return
+    }
+    qNum++
+    init()
+    document.querySelectorAll('button')[0].disabled=false
+    document.querySelectorAll('button')[1].disabled=true
+    document.querySelector('.container')?.style.removeProperty('background-color')
+  }
+</script>
+
+</body>
+</html>
